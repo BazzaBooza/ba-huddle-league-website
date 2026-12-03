@@ -1,8 +1,7 @@
 // Firebase web settings for the leaderboard's database and sign-in.
 // These values are meant to be public: access is controlled by firestore.rules, not by hiding this file.
 // Paste the firebaseConfig object from Firebase console > Project settings > Your apps > Web app.
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyCoNIlpN0Pgq_tYVTih7TK25rQxyOpTDz0",
   authDomain: "ba-huddle-league-website.firebaseapp.com",
   projectId: "ba-huddle-league-website",

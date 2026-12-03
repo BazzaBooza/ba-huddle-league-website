@@ -1554,7 +1554,8 @@ Use "high" when higher scores win, "low" when lower scores win, and "pos" when o
   render();
 
   (async () => {
-    const cfg = window.FIREBASE_CONFIG;
+    // Accept the snippet as Firebase prints it (const firebaseConfig = {...}) as well as window.FIREBASE_CONFIG.
+    const cfg = window.FIREBASE_CONFIG || (typeof firebaseConfig !== "undefined" ? firebaseConfig : null);
     if (!cfg || !cfg.apiKey) {
       notice("This site isn't connected to its database yet. Add the Firebase settings to firebase-config.js.");
       state.loaded = { players: true, games: true }; render();
