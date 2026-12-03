@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// Anyone can view the leaderboard. Only the emails listed in isEditor() can add or change results.
+// Before publishing these rules in the Firebase console, replace the example address with the
+// team's real addresses (lowercase). Keep the real list in the console only, not in this public repo.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isEditor() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'editor@example.com'
+        ];
+    }
+
+    match /players/{playerId} {
+      allow read: if true;
+      allow write: if isEditor();
+    }
+
+    match /games/{gameId} {
+      allow read: if true;
+      allow write: if isEditor();
+    }
+
+    match /hall/{docId} {
+      allow read: if true;
+      allow write: if isEditor();
+    }
+
+    // The page reads this to check whether the signed-in person is an editor. It needs no content.
+    match /config/editors {
+      allow read: if isEditor();
+    }
+  }
+}
