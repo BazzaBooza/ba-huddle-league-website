@@ -134,6 +134,16 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 700; }
 }
 .latest .msg { flex: 1 1 280px; min-width: 0; font-weight: 600; }
 .latest .msg strong { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; }
+.banners { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+.banners:not(:has(> :not([hidden]))) { display: none; }
+.pick { background: var(--blue); }
+.pick .av { width: 48px; height: 48px; }
+.pick .game-chip { display: inline-block; margin-top: 4px; background: var(--ink); color: var(--yellow); border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 14px; }
+.pick .turns { display: block; font-size: 13px; font-weight: 600; opacity: .8; margin-top: 2px; }
+.pick .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.pick .spinning { display: inline-block; min-width: 6ch; animation: jiggle .12s linear infinite; }
+@keyframes jiggle { 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .pick .spinning { animation: none; } }
 
 /* chips */
 .chips { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -425,7 +435,10 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
   </section>
 
   <div id="notice" class="notice" hidden></div>
-  <div id="latest" class="latest" hidden></div>
+  <div class="banners">
+    <div id="latest" class="latest" hidden></div>
+    <div id="pick" class="latest pick" hidden></div>
+  </div>
 
   <section aria-labelledby="podiumTitle" class="podium-sec" style="display:grid;gap:22px">
     <div class="section-head">
@@ -583,6 +596,39 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
   </div>
 </dialog>
 
+<!-- game picker rota -->
+<dialog id="dlgRota" aria-labelledby="rotaTitle">
+  <form class="dlg" id="formRota" novalidate>
+    <div class="dlg-head">
+      <div>
+        <span class="pixel" style="color:var(--blue)">WHO CHOOSES THE GAME?</span>
+        <h2 id="rotaTitle" style="margin-top:6px">Game picker</h2>
+      </div>
+      <button class="x" type="button" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="rPicker">Picking the game</label>
+        <select class="inp" id="rPicker"></select>
+      </div>
+      <div class="field">
+        <label for="rDate">For the huddle on</label>
+        <input class="inp" id="rDate" type="date">
+      </div>
+    </div>
+    <div class="field">
+      <label for="rGame">Game they chose (optional)</label>
+      <input class="inp" id="rGame" list="gameList" placeholder="Fill in once they've decided" autocomplete="off">
+    </div>
+    <p class="foot" style="margin:0">Huddles are every 2 weeks. After each huddle, a new picker is chosen at random from the team members who haven't had a turn yet. Once everyone has had a go, a new round starts.</p>
+    <ul class="err-list" id="rotaErr" hidden></ul>
+    <div class="dlg-foot">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn btn-yellow" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- delete confirm -->
 <dialog id="dlgConfirm" aria-labelledby="confTitle">
   <div class="dlg">
@@ -627,6 +673,8 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     editingId: null,
     celebratedOnLoad: false,
     champion: null,       // honorary title, e.g. a past player
+    rota: null,           // hall/rota: who picks the next game
+    spinning: false,
   };
   let db = null, sample = null, user = null, myId = null;
   let fbApi = null, auth = null;
@@ -836,6 +884,7 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
 
     renderHeroChamp();
     renderLatest();
+    renderPick();
     renderChips();
     renderPodium(stats);
     renderAwards(stats, games);
@@ -870,6 +919,137 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     );
     box.hidden = false;
   }
+
+  /* ---------- game picker rota (stored in hall/rota) ----------
+     Huddles are every 14 days. Each huddle one active player picks the game; nobody repeats
+     until every active player has had a turn in the current round. */
+  const HUDDLE_EVERY_DAYS = 14;
+  const addDays = (iso, n) => { const d = parseDate(iso); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const nextHuddleFrom = iso => { let d = iso || todayISO(); while (d < todayISO()) d = addDays(d, HUDDLE_EVERY_DAYS); return d; };
+
+  function choosePicker(rota, exclude = []) {
+    const active = activeEntries().map(([id]) => id);
+    if (!active.length) return null;
+    let had = (rota?.had || []).filter(id => active.includes(id));
+    let pool = active.filter(id => !had.includes(id) && !exclude.includes(id));
+    if (!pool.length) { had = []; pool = active.filter(id => !exclude.includes(id)); }  // everyone has had a go: new round
+    if (!pool.length) pool = active;
+    const pid = pool[Math.floor(Math.random() * pool.length)];
+    return { pid, had: [...had, pid] };
+  }
+
+  // Move the rota on once the planned huddle has passed. Runs in a transaction so two editors can't both pick.
+  async function advanceRotaIfDue() {
+    const r = state.rota;
+    if (!state.canWrite || !state.loaded.players || !r?.current?.date || r.current.date >= todayISO() || !fbApi?.runTransaction) return;
+    let picked = null;
+    try {
+      await fbApi.runTransaction(fbApi.fs, async tx => {
+        const ref = fbApi.doc(fbApi.fs, "hall", "rota");
+        const snap = await tx.get(ref);
+        const cur = snap.exists() ? snap.data() : null;
+        if (!cur?.current?.date || cur.current.date >= todayISO()) return;  // someone else already moved it on
+        const next = choosePicker(cur, [cur.current.pid]);
+        if (!next) return;
+        picked = next.pid;
+        tx.set(ref, {
+          current: { pid: next.pid, date: nextHuddleFrom(addDays(cur.current.date, HUDDLE_EVERY_DAYS)), game: "" },
+          had: next.had,
+          history: [...(cur.history || []), cur.current].slice(-100),
+          updatedAt: Date.now(),
+        });
+      });
+    } catch (e) { return; }
+    if (picked) spinTo(picked);
+  }
+
+  async function respin() {
+    const r = state.rota;
+    if (!state.canWrite || !r?.current) return;
+    const keep = (r.had || []).filter(id => id !== r.current.pid);  // the skipped person goes back in the pool
+    const next = choosePicker({ had: keep }, [r.current.pid]);
+    if (!next) return;
+    try {
+      await db.doc("hall/rota").set({ ...r, current: { ...r.current, pid: next.pid, game: "" }, had: next.had, updatedAt: Date.now() });
+      spinTo(next.pid);
+    } catch (e) {}
+  }
+
+  // Slot-machine reveal: flick through names, land on the picker, confetti.
+  function spinTo(pid) {
+    const names = activeEntries().map(([, p]) => p.name);
+    state.spinning = true;
+    renderPick(true);
+    const nameEl = $("#pickName");
+    if (!nameEl || reduceMotion || names.length < 2) { state.spinning = false; renderPick(); fire(); return; }
+    let i = 0, delay = 60;
+    const tick = () => {
+      nameEl.textContent = names[i++ % names.length];
+      delay *= 1.12;
+      if (delay < 320) setTimeout(tick, delay);
+      else { state.spinning = false; renderPick(); fire(); }
+    };
+    tick();
+  }
+
+  function renderPick(spinShell = false) {
+    if (state.spinning && !spinShell) return;
+    const box = $("#pick");
+    const r = state.rota, cur = r?.current;
+    if (!cur?.pid || !state.players.has(cur.pid)) {
+      if (state.canWrite && state.loaded.players) {
+        box.replaceChildren(
+          el("span", { class: "av", style: "background:var(--yellow)" }, icon("star")),
+          el("div", { class: "msg" }, el("div", { class: "pixel", text: "NEXT GAME PICK" }), el("strong", { text: "Who chooses the game?" }), " Set up the rota so everyone gets a turn."),
+          el("div", { class: "acts" }, el("button", { class: "btn btn-yellow btn-sm", type: "button", onclick: () => openRota() }, "Set up")));
+        box.hidden = false;
+      } else box.hidden = true;
+      return;
+    }
+    const today = cur.date === todayISO();
+    const active = activeEntries().map(([id]) => id);
+    const had = (r.had || []).filter(id => active.includes(id)).length;
+    const nameNode = el("strong", { id: "pickName", class: spinShell ? "spinning" : null, text: spinShell ? "…" : pName(cur.pid) });
+    box.replaceChildren(
+      spinShell ? el("span", { class: "av", style: "background:var(--yellow)" }, icon("star")) : avatar(cur.pid),
+      el("div", { class: "msg" },
+        el("div", { class: "pixel", text: today ? "TODAY'S GAME PICK" : `NEXT GAME PICK · ${fmtDate(cur.date).toUpperCase()}` }),
+        nameNode,
+        cur.game && !spinShell ? ` picked ` : (today ? " is choosing today's game" : " picks the game"),
+        cur.game && !spinShell ? el("span", { class: "game-chip", text: cur.game }) : null,
+        el("span", { class: "turns", text: `${had} of ${active.length} have had a turn this round` })),
+      state.canWrite && !spinShell ? el("div", { class: "acts" },
+        el("button", { class: "btn btn-sm", type: "button", onclick: () => openRota() }, cur.game ? "Edit" : "Set game"),
+        el("button", { class: "btn btn-yellow btn-sm", type: "button", onclick: respin, title: "Pick someone else from those who haven't had a turn" }, "Re-spin")) : null);
+    box.hidden = false;
+  }
+
+  const dlgRota = $("#dlgRota");
+  function openRota() {
+    if (!state.canWrite) return;
+    const cur = state.rota?.current;
+    const ps = activeEntries();
+    $("#rPicker").replaceChildren(...ps.map(([id, p]) => el("option", { value: id, text: p.name, selected: id === cur?.pid })));
+    $("#rDate").value = cur?.date || nextHuddleFrom(todayISO());
+    $("#rGame").value = cur?.game || "";
+    $("#rotaErr").hidden = true;
+    dlgRota.showModal();
+  }
+  $("#formRota").addEventListener("submit", async e => {
+    e.preventDefault();
+    const pid = $("#rPicker").value, date = $("#rDate").value, game = $("#rGame").value.trim();
+    const err = $("#rotaErr");
+    if (!pid || !date) { err.replaceChildren(el("li", { text: "Pick a person and a date." })); err.hidden = false; return; }
+    const r = state.rota || {};
+    const prevPid = r.current?.pid;
+    let had = (r.had || []).filter(id => id !== prevPid || id === pid);
+    if (!had.includes(pid)) had.push(pid);
+    try {
+      await db.doc("hall/rota").set({ current: { pid, date, game }, had, history: r.history || [], updatedAt: Date.now() });
+      dlgRota.close();
+      if (pid !== prevPid) fire();
+    } catch (e2) { err.replaceChildren(el("li", { text: "Couldn't save. Check you're signed in as an editor and try again." })); err.hidden = false; }
+  });
 
   function renderChips() {
     const keys = new Map();
@@ -1222,7 +1402,8 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     state.editingId = game?.id || null;
     $("#addTitle").textContent = game ? "Edit result" : "Add a result";
     $("#btnSave").textContent = game ? "Save changes" : "Save result";
-    $("#fGame").value = game?.game || "";
+    const planned = !game && state.rota?.current?.date === todayISO() ? state.rota.current.game : "";
+    $("#fGame").value = game?.game || planned || "";
     $("#fDate").value = game?.date || todayISO();
     $("#fNote").value = game?.note || "";
     document.querySelector(`input[name="rankBy"][value="${game?.rankBy || "high"}"]`).checked = true;
@@ -1354,6 +1535,8 @@ Use "high" when higher scores win, "low" when lower scores win, and "pos" when o
       const w = d.latest.results.filter(r => r.rank === 1).map(r => label(r.pid)).join(" & ");
       L.push(`🎉 Latest: ${w} won ${d.latest.game} on ${fmtDate(d.latest.date)}`);
     }
+    const cur = state.rota?.current;
+    if (cur?.pid && state.players.has(cur.pid)) L.push(`🎲 Next game pick: ${pName(cur.pid)} for ${fmtDate(cur.date)}${cur.game ? ` (${cur.game})` : ""}`);
     L.push("");
     const medal = ["🥇", "🥈", "🥉"];
     d.top.forEach(s => L.push(`${medal[s.place - 1] || "🏅"} ${label(s.id)}: ${s.points} pts, ${plural(s.wins, "win")} from ${plural(s.games, "game")}`));
@@ -1519,6 +1702,7 @@ Use "high" when higher scores win, "low" when lower scores win, and "pos" when o
     else notice("");
     maybeOfferImport();
     render();
+    advanceRotaIfDue();
   }
 
   // One-time move of the data from the old Claude-hosted leaderboard: an editor picks the exported JSON file.
@@ -1565,7 +1749,7 @@ Use "high" when higher scores win, "low" when lower scores win, and "pos" when o
       const [A, F, Au] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-firestore.js"), import(SDK + "firebase-auth.js")]);
       const app = A.initializeApp(cfg);
       const fs = F.getFirestore(app);
-      fbApi = { fs, doc: F.doc, writeBatch: F.writeBatch };
+      fbApi = { fs, doc: F.doc, writeBatch: F.writeBatch, runTransaction: F.runTransaction };
       db = makeDb(fs, F);
       auth = Au.getAuth(app);
       const provider = new Au.GoogleAuthProvider();
@@ -1586,8 +1770,12 @@ Use "high" when higher scores win, "low" when lower scores win, and "pos" when o
 
     db.collection("players").onSnapshot(snap => {
       state.players = new Map(snap.docs.map(d => [d.id, d.data()]));
-      state.loaded.players = true; render(); maybeOfferImport();
+      state.loaded.players = true; render(); maybeOfferImport(); advanceRotaIfDue();
     }, () => { state.loaded.players = true; render(); });
+
+    db.doc("hall/rota").onSnapshot(snap => {
+      state.rota = snap.exists ? snap.data() : null; render(); advanceRotaIfDue();
+    }, () => {});
 
     db.doc("hall/champion").onSnapshot(snap => {
       state.champion = snap.exists ? snap.data() : null; render();
