@@ -1013,9 +1013,9 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     box.replaceChildren(
       spinShell ? el("span", { class: "av", style: "background:var(--yellow)" }, icon("star")) : avatar(cur.pid),
       el("div", { class: "msg" },
-        el("div", { class: "pixel", text: today ? "TODAY'S GAME PICK" : `NEXT GAME PICK · ${fmtDate(cur.date).toUpperCase()}` }),
+        el("div", { class: "pixel", text: `NEXT GAME PICK · ${today ? "TODAY" : fmtDate(cur.date).toUpperCase()}` }),
         nameNode,
-        cur.game && !spinShell ? ` picked ` : (today ? " is choosing today's game" : " picks the game"),
+        cur.game && !spinShell ? ` picked ` : " picks the game",
         cur.game && !spinShell ? el("span", { class: "game-chip", text: cur.game }) : null,
         el("span", { class: "turns", text: `${had} of ${active.length} have had a turn this round` })),
       state.canWrite && !spinShell ? el("div", { class: "acts" },
