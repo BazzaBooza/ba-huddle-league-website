@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Leaderboard for the BA Huddle games: podium, Hall of Fame badges and full standings.">
+<meta name="description" content="Leaderboard for the BA Huddle games: podium, trophy cabinet, full standings and game history.">
 <title>BA Huddle League</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&family=Press+Start+2P&display=swap">
@@ -94,33 +94,34 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 700; }
 .hero {
   position: relative; overflow: hidden;
   background: var(--navy-2); border: var(--line); border-radius: 28px; box-shadow: 8px 8px 0 var(--ink);
-  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 24px; align-items: center;
-  padding: clamp(22px, 4vw, 44px);
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .5fr); gap: 24px; align-items: center;
+  padding: clamp(20px, 3vw, 32px) clamp(20px, 4vw, 40px);
 }
 .eyebrow {
   display: inline-block; background: var(--yellow); color: var(--on-bright); border: var(--line); border-radius: 999px;
   padding: 6px 12px; transform: rotate(-2deg); box-shadow: 3px 3px 0 var(--ink);
 }
-.hero h1 { font-size: clamp(2.6rem, 7vw, 4.8rem); font-weight: 700; margin-top: 18px; letter-spacing: -.01em; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 700; margin-top: 16px; letter-spacing: -.01em; }
 .hero h1 .hl { color: var(--coral); display: inline-block; transform: rotate(-1.5deg); text-shadow: 4px 4px 0 var(--ink); }
-.hero p { color: var(--muted); max-width: 46ch; margin: 14px 0 0; font-size: 1.05rem; }
-.hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 1.5vw, 12px); margin-top: 22px; max-width: 520px; }
-.hstat { border: var(--line); border-radius: 16px; padding: 10px clamp(8px, 1.6vw, 16px); background: var(--navy); box-shadow: var(--shadow-sm); min-width: 0; }
+.hero p { color: var(--muted); max-width: 52ch; margin: 12px 0 0; font-size: 1rem; }
+.hero-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 20px; }
+.hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1.5vw, 12px); flex: 0 1 480px; min-width: 0; }
+.hstat { border: var(--line); border-radius: 12px; padding: 8px clamp(8px, 1.6vw, 12px); background: var(--navy); box-shadow: var(--shadow-sm); min-width: 0; }
 .hero-champ {
-  display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; max-width: 100%;
+  display: inline-flex; align-items: center; gap: 12px; max-width: 100%;
   background: var(--ink); border: 3px solid var(--yellow); border-radius: 999px; padding: 6px 18px 6px 6px; box-shadow: 4px 4px 0 var(--yellow);
 }
-.hero-champ .av { width: 48px; height: 48px; border-color: var(--yellow); box-shadow: none; }
+.hero-champ .av { width: 44px; height: 44px; border-color: var(--yellow); box-shadow: none; }
 .hero-champ small { display: block; color: var(--yellow); }
 .hero-champ b { font-family: var(--font-display); font-size: 1.35rem; color: var(--yellow); display: flex; align-items: center; gap: 6px; line-height: 1.1; }
 .hero-champ b svg { width: 22px; height: 22px; flex: none; }
-.hstat b { display: block; font-family: var(--font-display); font-size: clamp(1.4rem, 3.4vw, 1.9rem); line-height: 1.1; }
+.hstat b { display: block; font-family: var(--font-display); font-size: clamp(1.3rem, 3vw, 1.6rem); line-height: 1.1; }
 .hstat span { display: block; overflow-wrap: anywhere; line-height: 1.25; font-size: clamp(9px, 1.4vw, 11px); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .hstat:nth-child(1) b { color: var(--yellow); }
 .hstat:nth-child(2) b { color: var(--mint); }
 .hstat:nth-child(3) b { color: var(--coral); }
 .hstat:nth-child(4) b { color: var(--blue); }
-.hero-art { width: 100%; max-width: 380px; justify-self: center; }
+.hero-art { width: 100%; max-width: 260px; justify-self: end; }
 .hero-art svg { width: 100%; height: auto; display: block; }
 @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
 .bob { animation: bob 3.2s ease-in-out infinite; transform-box: fill-box; }
@@ -130,44 +131,44 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 700; }
 .latest {
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   background: var(--coral); color: var(--on-bright); border: var(--line); border-radius: var(--r); box-shadow: var(--shadow);
-  padding: 14px 18px;
+  padding: 12px 20px;
 }
 .latest .msg { flex: 1 1 280px; min-width: 0; font-weight: 600; }
-.latest .msg strong { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; }
-.banners { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+.latest .msg strong { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; }
+.banners { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
 .banners:not(:has(> :not([hidden]))) { display: none; }
 .pick { background: var(--blue); }
 .pick .av { width: 48px; height: 48px; }
 .pick .game-chip { display: inline-block; margin-top: 4px; background: var(--ink); color: var(--yellow); border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 14px; }
 .pick .turns { display: block; font-size: 13px; font-weight: 600; opacity: .8; margin-top: 2px; }
-.pick .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.latest .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .pick .spinning { display: inline-block; min-width: 6ch; animation: jiggle .12s linear infinite; }
 @keyframes jiggle { 50% { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .pick .spinning { animation: none; } }
 
 /* chips */
-.chips { display: flex; gap: 10px; flex-wrap: wrap; }
-.chip { border: var(--line); border-radius: 999px; padding: 7px 14px; font-weight: 800; background: var(--navy-2); cursor: pointer; font-size: 14px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { border: var(--line); border-radius: 999px; padding: 6px 16px; font-weight: 800; background: var(--navy-2); cursor: pointer; font-size: 14px; }
 .chip[aria-pressed="true"] { background: var(--mint); color: var(--on-bright); box-shadow: 3px 3px 0 var(--ink); }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.section-head .sub { color: var(--muted); margin-top: 6px; }
+.section-head .sub { color: var(--muted); margin-top: 8px; }
 
 /* podium */
-.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 22px); align-items: end; }
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 24px); align-items: end; max-width: 960px; margin-inline: auto; width: 100%; }
 .pcol { display: grid; justify-items: center; gap: 8px; text-align: center; min-width: 0; }
 .pcol .who { cursor: pointer; display: grid; justify-items: center; gap: 6px; background: none; border: 0; padding: 0; }
 .pcol .name { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.05rem, 2.6vw, 1.6rem); overflow-wrap: anywhere; }
 .pcol .meta { color: var(--muted); font-size: 13px; }
 .block {
   width: 100%; border: var(--line); border-radius: 18px 18px 0 0; box-shadow: var(--shadow);
-  display: grid; place-items: start center; padding-top: 14px;
-  font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 6vw, 3.4rem); color: var(--on-bright);
+  display: grid; place-items: start center; padding-top: 12px;
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1; color: var(--on-bright);
 }
-.p1 .block { background: var(--yellow); height: 200px; }
-.p2 .block { background: var(--silver); height: 140px; }
-.p3 .block { background: var(--bronze); height: 100px; }
+.p1 .block { background: var(--yellow); height: 148px; }
+.p2 .block { background: var(--silver); height: 108px; }
+.p3 .block { background: var(--bronze); height: 80px; }
 .crown { width: 44px; height: 34px; }
-.p1 .av { width: 84px; height: 84px; font-size: 2rem; }
+.p1 .av { width: 72px; height: 72px; font-size: 2rem; }
 .empty-slot { opacity: .45; }
 
 /* avatar */
@@ -193,17 +194,17 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 700; }
 .av-sm { width: 30px; height: 30px; font-size: .8rem; box-shadow: 2px 2px 0 var(--ink); border-width: 2px; }
 
 /* awards */
-.awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 18px; }
+.awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
 .bpill {
   --c: var(--yellow);
   display: flex; align-items: center; gap: 12px; min-width: 0;
-  background: var(--ink); border: 3px solid var(--c); border-radius: 999px; padding: 6px 18px 6px 6px; box-shadow: 4px 4px 0 var(--c);
+  background: var(--ink); border: 3px solid var(--c); border-radius: 999px; padding: 8px 20px 8px 8px; box-shadow: 4px 4px 0 var(--c);
 }
-.bpill .bic { width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--c); background: var(--c); display: grid; place-items: center; flex: none; }
-.bpill .bic svg { width: 26px; height: 26px; }
+.bpill .bic { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--c); background: var(--c); display: grid; place-items: center; flex: none; }
+.bpill .bic svg { width: 24px; height: 24px; }
 .bpill .btxt { display: grid; min-width: 0; }
 .bpill small { color: var(--c); font-size: 9px; overflow-wrap: anywhere; }
-.bpill b { font-family: var(--font-display); font-size: 1.35rem; color: var(--c); line-height: 1.15; overflow-wrap: anywhere; }
+.bpill b { font-family: var(--font-display); font-size: 1.25rem; color: var(--c); line-height: 1.15; overflow-wrap: anywhere; }
 .bpill .bwhy { font-size: 12px; color: var(--muted); line-height: 1.3; }
 .bpill.tbc { border-style: dashed; box-shadow: 4px 4px 0 var(--navy-3); }
 .bpill.tbc .bic { background: transparent; }
@@ -234,22 +235,22 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 700; }
 .legend .txt { display: grid; gap: 4px; min-width: 0; flex: 1 1 240px; }
 
 /* standings */
-.panel { background: var(--navy-2); border: var(--line); border-radius: 24px; box-shadow: var(--shadow); padding: clamp(16px, 3vw, 28px); display: grid; gap: 18px; min-width: 0; }
+.panel { background: var(--navy-2); border: var(--line); border-radius: 24px; box-shadow: var(--shadow); padding: clamp(16px, 3vw, 28px); display: grid; gap: 16px; min-width: 0; }
 .seg { display: flex; flex-wrap: wrap; gap: 4px; background: var(--navy); border: var(--line); border-radius: 999px; padding: 4px; }
 .seg button { border: 0; background: none; border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 14px; cursor: pointer; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--yellow); color: var(--on-bright); }
 .table-scroll { overflow-x: auto; margin: 0 -6px; padding: 0 6px 6px; }
-table.standings { width: 100%; border-collapse: separate; border-spacing: 0 10px; min-width: 640px; }
-.standings th { text-align: right; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 10px; }
+table.standings { width: 100%; border-collapse: separate; border-spacing: 0 8px; min-width: 640px; }
+.standings th { text-align: right; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 12px; }
 .standings th:nth-child(-n+3) { text-align: left; }
-.standings td { padding: 10px; text-align: right; background: var(--navy); border-top: var(--line); border-bottom: var(--line); font-weight: 700; }
+.standings td { padding: 8px 12px; text-align: right; background: var(--navy); border-top: var(--line); border-bottom: var(--line); font-weight: 700; }
 .standings td:first-child { border-left: var(--line); border-radius: 14px 0 0 14px; width: 56px; text-align: center; }
 .standings td:last-child { border-right: var(--line); border-radius: 0 14px 14px 0; }
 .standings td.pl { text-align: left; }
 .standings tr.row { cursor: pointer; }
 .standings tr.row:hover td { background: var(--navy-3); }
 .standings td.sorted { color: var(--yellow); font-size: 1.1rem; }
-.rankb { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: var(--line); font-family: var(--font-display); font-weight: 700; color: var(--on-bright); background: var(--navy-3); color: var(--text); }
+.rankb { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: var(--line); font-family: var(--font-display); font-weight: 700; color: var(--on-bright); background: var(--navy-3); color: var(--text); }
 .rk1 { background: var(--yellow); color: var(--on-bright); } .rk2 { background: var(--silver); color: var(--on-bright); } .rk3 { background: var(--bronze); color: var(--on-bright); }
 .plcell { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .plcell span { font-weight: 700; white-space: nowrap; }
@@ -353,8 +354,8 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
 .hist .sub { color: var(--muted); margin-top: 6px; }
 .hist-who { display: grid; gap: 6px; min-width: 200px; }
 .hist-list { display: grid; gap: 24px; }
-.huddle-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
-.hgame { background: var(--navy-2); border: var(--line); border-radius: 16px; display: grid; min-width: 0; overflow: hidden; }
+.huddle-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 20px; align-items: start; }
+.hgame { background: var(--navy-2); border: var(--line); border-radius: 16px; box-shadow: var(--shadow); display: grid; min-width: 0; overflow: hidden; }
 .hgame > header { display: grid; gap: 4px; padding: 16px 20px 12px; }
 .hgame .when { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
 .hgame .when span:first-child { color: var(--text); font-weight: 600; }
@@ -385,9 +386,9 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; }
-  .hero-art { max-width: 260px; order: -1; }
+  .hero-art { display: none; }
   .grid2 { grid-template-columns: 1fr; }
-  .p1 .block { height: 150px; } .p2 .block { height: 105px; } .p3 .block { height: 75px; }
+  .p1 .block { height: 120px; } .p2 .block { height: 88px; } .p3 .block { height: 64px; }
   .p1 .av { width: 64px; height: 64px; font-size: 1.5rem; }
   .rrow { grid-template-columns: minmax(0, 1fr) 96px 40px; }
   .award { padding: 12px; }
@@ -426,13 +427,15 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
       <span class="eyebrow pixel">EVERY BA HUDDLE</span>
       <h1>Who rules the <span class="hl">BA Huddle?</span></h1>
       <p>Every skribbl masterpiece, every Gartic plot twist, every JKLM word bomb. Logged, ranked and remembered all season.</p>
-      <div class="hero-stats">
-        <div class="hstat"><b class="num" id="sHuddles">0</b><span>Huddles</span></div>
-        <div class="hstat"><b class="num" id="sGames">0</b><span>Games played</span></div>
-        <div class="hstat"><b class="num" id="sPlayers">0</b><span>Players</span></div>
-        <div class="hstat"><b class="num" id="sTypes">0</b><span>Game types</span></div>
+      <div class="hero-row">
+        <div class="hero-stats">
+          <div class="hstat"><b class="num" id="sHuddles">0</b><span>Huddles</span></div>
+          <div class="hstat"><b class="num" id="sGames">0</b><span>Games</span></div>
+          <div class="hstat"><b class="num" id="sPlayers">0</b><span>Players</span></div>
+          <div class="hstat"><b class="num" id="sTypes">0</b><span>Game types</span></div>
+        </div>
+        <div class="hero-champ" id="heroChamp" hidden></div>
       </div>
-      <div class="hero-champ" id="heroChamp" hidden></div>
     </div>
     <div class="hero-art" aria-hidden="true">
       <svg viewBox="0 0 340 280" fill="none" stroke="#06071c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
@@ -487,7 +490,7 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     <div id="pick" class="latest pick" hidden></div>
   </div>
 
-  <section aria-labelledby="podiumTitle" class="podium-sec" style="display:grid;gap:22px">
+  <section aria-labelledby="podiumTitle" class="podium-sec" style="display:grid;gap:24px">
     <div class="section-head">
       <div>
         <h2 id="podiumTitle">The podium</h2>
@@ -498,8 +501,8 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     <div id="podiumWrap"></div>
   </section>
 
-  <section aria-labelledby="awardsTitle" style="display:grid;gap:18px">
-    <div><h2 id="awardsTitle">Hall of fame</h2><div class="sub" id="awardsSub" style="color:var(--muted);margin-top:6px"></div></div>
+  <section aria-labelledby="awardsTitle" style="display:grid;gap:16px">
+    <div><h2 id="awardsTitle">Trophy cabinet</h2><div class="sub" id="awardsSub" style="color:var(--muted);margin-top:6px"></div></div>
     <div class="awards" id="awards"></div>
   </section>
 
@@ -512,13 +515,6 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     <div class="foot">Tap a player for their profile. Avg score only counts games where scores were entered. Ties share a place.</div>
   </section>
 
-  <section aria-labelledby="recentTitle" style="display:grid;gap:18px">
-    <div class="section-head">
-      <h2 id="recentTitle">Recent games</h2>
-      <button class="btn btn-ghost btn-sm" id="btnMore" type="button" hidden>See all games</button>
-    </div>
-    <div class="games" id="games"></div>
-  </section>
   </div>
 
   <div class="view" id="viewHistory" role="tabpanel" aria-labelledby="tabHistory" hidden>
@@ -734,7 +730,6 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     games: [],            // [{id, ...}]
     filter: "all",
     sort: "points",
-    shown: 3,
     view: "board",       // board | history
     histFilter: "all",
     histPlayer: "",
@@ -923,6 +918,9 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
 
   /* ---------- icons ---------- */
   const ICONS = {
+    podium: '<path d="M3 20v-7h6v7 M9 20V8h6v12 M15 20v-5h6v5 M2 20h20" fill="none"/>',
+    flag: '<path d="M5 21V4 M5 4h13l-3 4 3 4H5" fill="none"/>',
+    bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="none"/>',
     crown: '<path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z" fill="currentColor"/>',
     trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0z M7 6H4a3 3 0 0 0 3 4 M17 6h3a3 3 0 0 1-3 4 M12 14v4 M8 20h8" fill="none"/>',
     fire: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-1 1-4 0-8z" fill="none"/>',
@@ -960,7 +958,6 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     renderPodium(stats);
     renderAwards(stats, games);
     renderStandings(stats);
-    renderGames();
     renderHistory();
     renderDatalist();
     if (dlgRoster.open) renderRoster(allStats);
@@ -987,7 +984,9 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
         el("div", { class: "pixel", text: "LATEST RESULT" }),
         el("strong", { text: winners.join(" & ") || "Nobody" }),
         ` ${winners.length > 1 ? "shared" : "took"} 1st in ${latest.game} on ${fmtDate(latest.date)}`),
-      el("button", { class: "btn btn-yellow btn-sm", type: "button", onclick: fire }, "Celebrate again")
+      el("div", { class: "acts" },
+        el("button", { class: "btn btn-sm", type: "button", onclick: () => { setView("history"); window.scrollTo({ top: 0 }); } }, "Game history"),
+        el("button", { class: "btn btn-yellow btn-sm", type: "button", onclick: fire }, "Celebrate again"))
     );
     box.hidden = false;
   }
@@ -1224,6 +1223,26 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     for (const s of arr) for (const v of Object.values(s.byGame)) if (v.wins >= 2 && (!spec || v.wins > spec.wins)) spec = { id: s.id, ...v };
     add("white", "star", spec ? `${spec.name} specialist` : "Game specialist", spec ? [{ id: spec.id }] : [], spec && `${spec.wins} wins from ${spec.played} games of ${spec.name}`, "Win the same game twice");
 
+    // podium regular: most top-3 finishes
+    const pod = leaders(arr, s => s.podiums, 2);
+    add("blue", "podium", "Podium regular", pod, pod.length && `${plural(pod[0].podiums, "podium finish", "podium finishes")} from ${plural(pod[0].games, "game")}`, "Finish top 3 the most times");
+
+    // silver collector: most 2nd places
+    const seconds = s => s.history.filter(h => h.rank === 2).length;
+    const silver = leaders(arr, seconds, 2);
+    add("silver", "medal", "Silver collector", silver, silver.length && `Came 2nd ${plural(seconds(silver[0]), "time")}. So close`, "Come 2nd the most times");
+
+    // photo finish and landslide: the closest and widest winning margins in scored games
+    const margins = games.filter(g => g.rankBy !== "pos").map(g => {
+      const w = g.results.filter(r => r.rank === 1), nx = g.results.filter(r => r.rank === 2);
+      if (w.length !== 1 || nx.length !== 1 || typeof w[0].score !== "number" || typeof nx[0].score !== "number") return null;
+      return { g, win: w[0].pid, by: nx[0].pid, gap: Math.abs(w[0].score - nx[0].score) };
+    }).filter(Boolean);
+    const close = margins.length ? margins.reduce((a, b) => b.gap < a.gap ? b : a) : null;
+    const wide = margins.length > 1 ? margins.reduce((a, b) => b.gap > a.gap ? b : a) : null;
+    add("pink", "flag", "Photo finish", close ? [{ id: close.win }] : [], close && `Beat ${pName(close.by)} by ${plural(close.gap, "pt")} in ${close.g.game}`, "Win a game by the smallest margin");
+    add("coral", "bolt", "Landslide", wide ? [{ id: wide.win }] : [], wide && `Won ${wide.g.game} by ${wide.gap.toLocaleString()} pts`, "Win a game by the biggest margin");
+
     box.replaceChildren(...out);
   }
 
@@ -1236,7 +1255,7 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
       el("div", { class: "txt" },
         el("div", { class: "lbl pixel", text: "REIGNING CHAMPION" }),
         el("div", { class: "val" }, crown, el("span", { text: c.name })),
-        el("div", { class: "why", text: c.note || "Hall of Fame legend. The crown stays until someone takes it." })));
+        el("div", { class: "why", text: c.note || "League legend. The crown stays until someone takes it." })));
   }
 
   function renderStandings(stats) {
@@ -1259,23 +1278,6 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
           el("td", { style: "width:28%" }, el("div", { class: "bar" }, el("i", { style: `width:${Math.round(w * 100)}%;${w ? "" : "border:0"}` }))),
           cols.map(([k]) => el("td", { class: "num" + (k === state.sort ? " sorted" : ""), text: s.games ? SORTS[k].fmt(s) : "–" })));
       })));
-  }
-
-  function renderGames() {
-    const list = [...filteredGames()].reverse();
-    const box = $("#games");
-    if (!list.length) { box.replaceChildren(el("div", { class: "empty", style: "grid-column:1/-1" }, el("p", { style: "margin:0", text: "Results show up here, newest first." }))); $("#btnMore").hidden = true; return; }
-    box.replaceChildren(...list.slice(0, state.shown).map(g => el("article", { class: "game" },
-      el("header", {}, el("h3", { text: g.game }), el("span", { class: "date", text: fmtDate(g.date) })),
-      el("ol", {}, g.results.map(r => el("li", {},
-        el("span", { class: `mini num ${r.rank <= 3 ? "rk" + r.rank : ""}`, text: r.rank }),
-        el("span", { class: "nm" }, pName(r.pid), leftTag(r.pid, false)),
-        g.rankBy !== "pos" && typeof r.score === "number" ? el("span", { class: "sc num", text: `${r.score.toLocaleString()} pts` }) : null))),
-      g.note ? el("div", { class: "note", text: `“${g.note}”` }) : null,
-      state.canWrite ? el("div", { class: "acts" },
-        el("button", { type: "button", onclick: () => openAdd(g) }, "Edit"),
-        el("button", { type: "button", onclick: () => askDelete(g) }, "Delete")) : null)));
-    $("#btnMore").hidden = !list.length;
   }
 
   /* ---------- game history tab: every game, grouped by huddle date, newest first ---------- */
@@ -1586,7 +1588,6 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     dlgAdd.showModal();
   }
   $("#btnAdd").addEventListener("click", () => openAdd());
-  $("#btnMore").addEventListener("click", () => { setView("history"); window.scrollTo({ top: 0 }); });
 
   $("#formAdd").addEventListener("submit", async e => {
     e.preventDefault();
@@ -1712,9 +1713,9 @@ Use "high" when higher scores win, "low" when lower scores win, and "pos" when o
     d.top.forEach(s => L.push(`${medal[s.place - 1] || "🏅"} ${label(s.id)}: ${s.points} pts, ${plural(s.wins, "win")} from ${plural(s.games, "game")}`));
     if (!d.top.length) L.push("No games logged yet.");
     if (d.badges.length) {
-      L.push("", "🏆 Hall of Fame");
+      L.push("", "🏆 Trophy cabinet");
       d.badges.forEach(b => L.push(`• ${b.label}: ${b.holder}`));
-    } else if (d.games.length) L.push("", `🏆 Hall of Fame badges unlock after game ${UNLOCK_AT}.`);
+    } else if (d.games.length) L.push("", `🏆 Trophy cabinet badges unlock after game ${UNLOCK_AT}.`);
     L.push("", `Full leaderboard: ${PAGE_URL}`);
     return L.join("\n");
   }
