@@ -340,6 +340,47 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
 .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); cursor: pointer; }
 .sw[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 2px; }
 
+/* tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--navy-3); }
+.tab { border: 0; background: none; color: var(--muted); font-weight: 700; padding: 10px 16px 12px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; display: inline-flex; align-items: center; gap: 8px; }
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--yellow); }
+.tab-count { font-size: 13px; color: var(--muted); font-weight: 500; }
+.view { display: grid; gap: 32px; }
+
+/* game history */
+.hist { display: grid; gap: 20px; }
+.hist .sub { color: var(--muted); margin-top: 6px; }
+.hist-who { display: grid; gap: 6px; min-width: 200px; }
+.hist-list { display: grid; gap: 24px; }
+.huddle-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.hgame { background: var(--navy-2); border: var(--line); border-radius: 16px; display: grid; min-width: 0; overflow: hidden; }
+.hgame > header { display: grid; gap: 4px; padding: 16px 20px 12px; }
+.hgame .when { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
+.hgame .when span:first-child { color: var(--text); font-weight: 600; }
+.hgame .picker { display: inline-flex; align-items: center; gap: 4px; }
+.hgame .picker .av { width: 20px; height: 20px; }
+.hgame h4 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; overflow-wrap: anywhere; }
+.hgame .by { color: var(--muted); font-size: 13px; }
+.hgame table { width: 100%; border-collapse: collapse; }
+.hgame th { font-size: 12px; font-weight: 500; color: var(--muted); text-align: right; padding: 0 20px 4px 8px; }
+.hgame th:first-child { text-align: left; padding-left: 20px; }
+.hgame td { padding: 6px 8px; border-top: 1px solid rgba(246,244,255,.08); text-align: right; }
+.hgame td:first-child { padding-left: 20px; text-align: left; }
+.hgame td:last-child, .hgame th:last-child { padding-right: 20px; }
+.hgame tr.win td { background: rgba(255,210,63,.08); }
+.hgame tr.me td { background: rgba(61,123,255,.16); }
+.hgame .who { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; font-weight: 600; }
+.hgame .who:hover span.n { text-decoration: underline; text-underline-offset: 3px; }
+.hgame .av { width: 28px; height: 28px; border-width: 2px; box-shadow: none; }
+.hgame .pts { color: var(--muted); width: 48px; }
+.hgame .pts.got { color: var(--yellow); }
+.rcoin { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); font-size: 12px; font-weight: 700; background: var(--navy-3); color: var(--text); flex: none; }
+.rcoin.rk1 { background: var(--yellow); color: var(--on-bright); } .rcoin.rk2 { background: var(--silver); color: var(--on-bright); } .rcoin.rk3 { background: var(--bronze); color: var(--on-bright); }
+.hgame .note { padding: 12px 20px; color: var(--muted); font-size: 14px; border-top: 1px solid rgba(246,244,255,.08); }
+.hgame .acts { display: flex; gap: 8px; justify-content: flex-end; padding: 0 20px 16px; }
+.hist-more { justify-self: center; }
+
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
 
 @media (max-width: 760px) {
@@ -374,6 +415,12 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     </div>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab" role="tab" id="tabBoard" aria-controls="viewBoard" aria-selected="true" type="button">Leaderboard</button>
+    <button class="tab" role="tab" id="tabHistory" aria-controls="viewHistory" aria-selected="false" tabindex="-1" type="button">Game history <span class="tab-count num" id="histCount"></span></button>
+  </nav>
+
+  <div class="view" id="viewBoard" role="tabpanel" aria-labelledby="tabBoard">
   <section class="hero">
     <div>
       <span class="eyebrow pixel">EVERY BA HUDDLE</span>
@@ -466,10 +513,30 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
   </section>
 
   <section aria-labelledby="recentTitle" style="display:grid;gap:18px">
-    <h2 id="recentTitle">Recent games</h2>
+    <div class="section-head">
+      <h2 id="recentTitle">Recent games</h2>
+      <button class="btn btn-ghost btn-sm" id="btnMore" type="button" hidden>See all games</button>
+    </div>
     <div class="games" id="games"></div>
-    <button class="btn more" id="btnMore" type="button" hidden>Show more games</button>
   </section>
+  </div>
+
+  <div class="view" id="viewHistory" role="tabpanel" aria-labelledby="tabHistory" hidden>
+    <section aria-labelledby="histTitle" class="hist">
+      <div class="section-head">
+        <div>
+          <h2 id="histTitle">Game history</h2>
+          <div class="sub" id="histSub"></div>
+        </div>
+        <label class="hist-who">
+          <span class="lab">Player</span>
+          <select class="inp" id="histPlayer"></select>
+        </label>
+      </div>
+      <div class="chips" id="histChips" role="group" aria-label="Filter history by game"></div>
+      <div id="histList" class="hist-list"></div>
+    </section>
+  </div>
 </div>
 
 <!-- add / edit result -->
@@ -667,7 +734,11 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     games: [],            // [{id, ...}]
     filter: "all",
     sort: "points",
-    shown: 9,
+    shown: 3,
+    view: "board",       // board | history
+    histFilter: "all",
+    histPlayer: "",
+    histShown: 8,        // huddles shown in history
     loaded: { players: false, games: false },
     canWrite: false,
     editingId: null,
@@ -890,6 +961,7 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     renderAwards(stats, games);
     renderStandings(stats);
     renderGames();
+    renderHistory();
     renderDatalist();
     if (dlgRoster.open) renderRoster(allStats);
   }
@@ -1058,7 +1130,7 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     if (state.filter !== "all" && !keys.has(state.filter)) state.filter = "all";
     const chips = [["all", "All games"], ...[...keys.entries()].sort((a, b) => b[1].n - a[1].n).map(([k, v]) => [k, v.name])];
     $("#chips").replaceChildren(...chips.map(([k, label]) =>
-      el("button", { class: "chip", type: "button", "aria-pressed": String(state.filter === k), onclick: () => { state.filter = k; state.shown = 9; render(); } }, label)));
+      el("button", { class: "chip", type: "button", "aria-pressed": String(state.filter === k), onclick: () => { state.filter = k; render(); } }, label)));
     $("#chips").hidden = keys.size === 0;
   }
 
@@ -1203,8 +1275,106 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
       state.canWrite ? el("div", { class: "acts" },
         el("button", { type: "button", onclick: () => openAdd(g) }, "Edit"),
         el("button", { type: "button", onclick: () => askDelete(g) }, "Delete")) : null)));
-    $("#btnMore").hidden = list.length <= state.shown;
+    $("#btnMore").hidden = !list.length;
   }
+
+  /* ---------- game history tab: every game, grouped by huddle date, newest first ---------- */
+  const leaguePts = rank => rank === 1 ? 3 : rank === 2 ? 2 : rank === 3 ? 1 : 0;
+
+  function pickersByDate() {
+    const m = new Map(), r = state.rota;
+    if (!r) return m;
+    for (const h of [...(r.history || []), r.current]) if (h?.pid && h.date && h.date <= todayISO()) m.set(h.date, h.pid);
+    return m;
+  }
+
+  function setView(v, focus = false) {
+    state.view = v === "history" ? "history" : "board";
+    const hist = state.view === "history";
+    $("#viewBoard").hidden = hist; $("#viewHistory").hidden = !hist;
+    for (const [t, on] of [[$("#tabBoard"), !hist], [$("#tabHistory"), hist]]) {
+      t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+    }
+    if (focus) (hist ? $("#tabHistory") : $("#tabBoard")).focus();
+    const want = hist ? "#history" : "";
+    if (location.hash !== want) history.replaceState(null, "", want || location.pathname + location.search);
+    if (hist) renderHistory();
+  }
+
+  function renderHistory() {
+    $("#histCount").textContent = state.games.length || "";
+    if (state.view !== "history") return;
+    const all = [...state.games].sort(byDateAsc);
+    const huddleNo = new Map([...new Set(all.map(g => g.date))].map((d, i) => [d, i + 1]));
+    const pickers = pickersByDate();
+
+    // game filter chips
+    const keys = new Map();
+    for (const g of all) { const k = keys.get(g.gameKey) || { name: g.game, n: 0 }; k.n++; keys.set(g.gameKey, k); }
+    if (state.histFilter !== "all" && !keys.has(state.histFilter)) state.histFilter = "all";
+    const chips = [["all", "All games"], ...[...keys.entries()].sort((a, b) => b[1].n - a[1].n).map(([k, v]) => [k, v.name])];
+    $("#histChips").replaceChildren(...chips.map(([k, label]) =>
+      el("button", { class: "chip", type: "button", "aria-pressed": String(state.histFilter === k), onclick: () => { state.histFilter = k; state.histShown = 8; renderHistory(); } }, label)));
+    $("#histChips").hidden = keys.size < 2;
+
+    // player filter
+    const sel = $("#histPlayer");
+    if (state.histPlayer && !state.players.has(state.histPlayer)) state.histPlayer = "";
+    const people = [...state.players.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name));
+    sel.replaceChildren(el("option", { value: "", text: "Everyone" }), ...people.map(([id, p]) => el("option", { value: id, text: p.name })));
+    sel.value = state.histPlayer;
+
+    const me = state.histPlayer;
+    const games = all.filter(g => (state.histFilter === "all" || g.gameKey === state.histFilter) && (!me || g.results.some(r => r.pid === me)));
+    const dates = [...new Set(games.map(g => g.date))].reverse();
+    const sub = [plural(games.length, "game"), plural(dates.length, "huddle")].join(" across ");
+    let tail = "";
+    if (me) {
+      const mine = games.map(g => g.results.find(r => r.pid === me));
+      const wins = mine.filter(r => r.rank === 1).length, pts = mine.reduce((t, r) => t + leaguePts(r.rank), 0);
+      tail = ` · ${pName(me)}: ${plural(wins, "win")}, ${pts} league pts`;
+    }
+    $("#histSub").textContent = games.length ? sub + tail : "";
+
+    const box = $("#histList");
+    if (!games.length) {
+      box.replaceChildren(el("div", { class: "empty" }, el("p", { style: "margin:0", text: state.games.length ? "No games match these filters." : "Games show up here once a result is added." })));
+      return;
+    }
+    const shown = new Set(dates.slice(0, state.histShown));
+    box.replaceChildren(
+      el("div", { class: "huddle-games" }, games.filter(g => shown.has(g.date)).reverse().map(g => historyCard(g, me, huddleNo.get(g.date), pickers.get(g.date)))),
+      dates.length > shown.size ? el("button", { class: "btn btn-ghost hist-more", type: "button", onclick: () => { state.histShown += 8; renderHistory(); } }, `Show older huddles (${dates.length - shown.size})`) : "");
+  }
+
+  function historyCard(g, me, huddle, picker) {
+    const scored = g.rankBy !== "pos" && g.results.some(r => typeof r.score === "number");
+    const sortLabel = g.rankBy === "low" ? "Lowest score wins" : g.rankBy === "pos" ? "By finishing place" : "Highest score wins";
+    return el("article", { class: "hgame" },
+      el("header", {},
+        el("div", { class: "when" }, el("span", { class: "num", text: fmtDate(g.date) }), el("span", { text: `Huddle ${huddle}` })),
+        el("h4", { text: g.game }),
+        el("div", { class: "by" }, `${plural(g.results.length, "player")} · ${sortLabel}`, picker ? el("span", { class: "picker" }, " · Picked by ", avatar(picker), pName(picker)) : null)),
+      el("table", {},
+        el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Player" }), scored ? el("th", { scope: "col", text: "Score" }) : null, el("th", { scope: "col", title: "League points", text: "Pts" }))),
+        el("tbody", {}, g.results.map(r => el("tr", { class: (r.rank === 1 ? "win" : "") + (r.pid === me ? " me" : "") },
+          el("td", {}, el("button", { class: "who", type: "button", onclick: () => openPlayer(r.pid), "aria-label": `${ordinal(r.rank)}, ${pName(r.pid)}, open profile` },
+            el("span", { class: `rcoin num ${r.rank <= 3 ? "rk" + r.rank : ""}`, text: r.rank }), avatar(r.pid), el("span", { class: "n", text: pName(r.pid) }), leftTag(r.pid, false))),
+          scored ? el("td", { class: "num", text: typeof r.score === "number" ? r.score.toLocaleString() : "–" }) : null,
+          el("td", { class: "num pts" + (leaguePts(r.rank) ? " got" : ""), text: leaguePts(r.rank) ? "+" + leaguePts(r.rank) : "0" }))))),
+      g.note ? el("div", { class: "note", text: `“${g.note}”` }) : null,
+      state.canWrite ? el("div", { class: "acts" },
+        el("button", { class: "btn btn-ghost btn-sm", type: "button", onclick: () => openAdd(g) }, "Edit"),
+        el("button", { class: "btn btn-ghost btn-sm", type: "button", onclick: () => askDelete(g) }, "Delete")) : null);
+  }
+
+  $("#tabBoard").addEventListener("click", () => setView("board"));
+  $("#tabHistory").addEventListener("click", () => setView("history"));
+  $(".tabs").addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); setView(state.view === "board" ? "history" : "board", true); }
+  });
+  $("#histPlayer").addEventListener("change", e => { state.histPlayer = e.target.value; state.histShown = 8; renderHistory(); });
+  window.addEventListener("hashchange", () => setView(location.hash === "#history" ? "history" : "board"));
 
   function renderDatalist() {
     const names = new Map();
@@ -1416,7 +1586,7 @@ dialog::backdrop { background: rgba(6,7,28,.72); }
     dlgAdd.showModal();
   }
   $("#btnAdd").addEventListener("click", () => openAdd());
-  $("#btnMore").addEventListener("click", () => { state.shown += 9; renderGames(); });
+  $("#btnMore").addEventListener("click", () => { setView("history"); window.scrollTo({ top: 0 }); });
 
   $("#formAdd").addEventListener("submit", async e => {
     e.preventDefault();
@@ -1736,6 +1906,7 @@ Use "high" when higher scores win, "low" when lower scores win, and "pos" when o
   }
 
   render();
+  if (location.hash === "#history") setView("history");
 
   (async () => {
     // Accept the snippet as Firebase prints it (const firebaseConfig = {...}) as well as window.FIREBASE_CONFIG.
